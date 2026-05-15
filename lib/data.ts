@@ -30,9 +30,12 @@ export const navItems = [
 export const genres = [
   "Cinematic",
   "Lo-fi",
+  "EDM",
   "Cyberpunk EDM",
   "Telugu Piano",
+  "Telugu Folk Fusion",
   "Synthwave",
+  "Orchestral",
   "Ambient",
   "Trap",
   "Carnatic Fusion"
@@ -50,10 +53,10 @@ export const moods = [
 ];
 
 export const promptExamples = [
-  "Generate cinematic lo-fi rain music",
-  "Create futuristic cyberpunk EDM",
-  "Generate emotional Telugu piano music",
-  "Compose a solar flare synthwave anthem"
+  "A sad cinematic synthwave ballad with soft female vocals, rain textures, emotional piano, and a huge final chorus",
+  "Telugu folk fusion love song with cinematic percussion, flute, warm male vocal, and festival energy",
+  "Cyberpunk soundtrack with futuristic AI vocals, heavy bass pulses, neon synths, and an explosive hook",
+  "Orchestral trailer song about rising from darkness with choir-like vocals, strings, taiko drums, and heroic climax"
 ];
 
 export const coverStyles = [

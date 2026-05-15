@@ -91,6 +91,96 @@ Rules:
   return geminiRequest(systemPrompt);
 }
 
+export type SongBlueprint = {
+  lyrics: string;
+  enhancedPrompt: string;
+  vocalDirection: string;
+  arrangement: string[];
+  mixNotes: string[];
+};
+
+function parseBlueprint(raw: string, fallback: SongBlueprint): SongBlueprint {
+  const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+
+  try {
+    const parsed = JSON.parse(cleaned) as Partial<SongBlueprint>;
+    return {
+      lyrics: parsed.lyrics || fallback.lyrics,
+      enhancedPrompt: parsed.enhancedPrompt || fallback.enhancedPrompt,
+      vocalDirection: parsed.vocalDirection || fallback.vocalDirection,
+      arrangement: Array.isArray(parsed.arrangement) && parsed.arrangement.length ? parsed.arrangement : fallback.arrangement,
+      mixNotes: Array.isArray(parsed.mixNotes) && parsed.mixNotes.length ? parsed.mixNotes : fallback.mixNotes,
+    };
+  } catch {
+    return {
+      ...fallback,
+      lyrics: raw.includes("[Chorus]") ? raw : fallback.lyrics,
+    };
+  }
+}
+
+export async function generateSongBlueprint(params: {
+  prompt: string;
+  genre: string;
+  language: string;
+  mood: string;
+  duration: number;
+  voice: string;
+  intensity: number;
+}): Promise<SongBlueprint> {
+  const fallbackLyrics = await generateLyrics({
+    prompt: params.prompt,
+    genre: params.genre,
+    language: params.language,
+    mood: params.mood,
+  }).catch(() => `[Verse 1]
+${params.prompt}
+Signals rise under neon skies
+Every heartbeat learns to fly
+
+[Chorus]
+We sing through the future tonight
+Turning static into light`);
+
+  const fallback: SongBlueprint = {
+    lyrics: fallbackLyrics,
+    enhancedPrompt: `${params.mood} ${params.genre} cinematic song with ${params.voice} vocals, emotional hook, layered drums, atmospheric pads, evolving bass, ambient effects, smooth transitions, and a polished final chorus.`,
+    vocalDirection: `${params.voice} vocal, expressive phrasing, cinematic emotion, sustained chorus notes`,
+    arrangement: ["0:00 cinematic intro", "0:08 verse", "0:22 chorus", "0:38 bridge", "0:48 final chorus and fade"],
+    mixNotes: ["Lead vocal forward and warm", "BGM ducked under vocal", "Wide reverb tail", "Gentle limiter for loudness"],
+  };
+
+  const systemPrompt = `You are an elite AI song architect for a Suno/Udio-like cinematic generator.
+
+Create a complete song blueprint as strict JSON.
+
+User idea: ${params.prompt}
+Genre: ${params.genre}
+Mood: ${params.mood}
+Language: ${params.language}
+Target duration: ${params.duration} seconds
+Voice: ${params.voice}
+Energy: ${params.intensity}/100
+
+Return exactly this JSON shape:
+{
+  "lyrics": "complete lyrics with [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Final Chorus]",
+  "enhancedPrompt": "under 120 words, production-grade BGM prompt with genre, tempo, instruments, transitions, emotional arc, and vocal-space mixing",
+  "vocalDirection": "specific expressive singing direction",
+  "arrangement": ["timestamped section plan"],
+  "mixNotes": ["short mastering and vocal balance notes"]
+}
+
+Rules:
+- Lyrics must be complete and singable.
+- Support the requested language naturally; multilingual hooks are allowed if musically useful.
+- The enhanced prompt must ask for a full song bed, not a loop.
+- No markdown, no commentary. JSON only.`;
+
+  const raw = await geminiRequest(systemPrompt).catch(() => "");
+  return parseBlueprint(raw, fallback);
+}
+
 /**
  * AI Assistant - music production helper
  */

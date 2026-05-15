@@ -2,6 +2,17 @@
 
 Next.js AI music studio with Gemini, Hugging Face, MongoDB Atlas, Three.js, and Tailwind CSS.
 
+## Cinematic Song Pipeline
+
+The music generator now runs a multi-stage pipeline:
+
+- Gemini song blueprint: lyrics, hooks, arrangement, vocal direction, and enhanced prompt.
+- Long-form BGM: `facebook/musicgen-medium`, then `stabilityai/stable-audio-open-1.0`, with smaller/local fallback.
+- Vocals: `coqui/XTTS-v2`, then Bark/MMS fallback, with selectable female, male, robotic, and futuristic voices.
+- Mix/master: FFmpeg combines vocal and BGM stems into an MP3 with level balancing, delay, fades, compression, and limiting. If FFmpeg is unavailable, the app returns a local mastered WAV fallback.
+
+For best local results, install FFmpeg and make sure `ffmpeg` is available on your PATH.
+
 ## Local Development
 
 ```powershell
