@@ -8,7 +8,7 @@
     "serve": "node scripts/start-server.mjs",
     "build": "next build",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --incremental false",
     "check:mongodb": "node scripts/check-mongodb.mjs"
   },
   "dependencies": {

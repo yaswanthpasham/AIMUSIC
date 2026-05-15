@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     "A futuristic AI music operating system for generation, lyrics, album covers, playback, mood design, and creative assistance.",
   icons: {
-    icon: "/favicon.ico"
+    icon: "/favicon.svg"
   }
 };
 
